@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Scholarix</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="logo-dot">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L2 8l10 5 8-4.09V17h2V8L12 3z" fill="#ffffff"/>
+          <path d="M6 11.5V16c0 1.657 2.686 3 6 3s6-1.343 6-3v-4.5l-6 3-6-3z" fill="#ffffff" opacity="0.85"/>
+          <circle cx="19" cy="6" r="1.4" fill="var(--yellow)"/>
+        </svg>
+      </div>
+      <h1>Scholarix</h1>
+      <p class="sub">Sistem Pengajuan Beasiswa &middot; Masuk sebagai Mahasiswa atau Admin Beasiswa</p>
+
+      <div class="role-tabs">
+        <button type="button" id="tabMahasiswa" class="active">Mahasiswa</button>
+        <button type="button" id="tabAdmin">Admin Beasiswa</button>
+      </div>
+
+      <form id="loginForm">
+        <div id="mahasiswaFields">
+          <label for="nim">NIM</label>
+          <input id="nim" type="text" placeholder="254107060023" />
+        </div>
+        <div id="adminFields" style="display:none;">
+          <label for="adminUser">Username Admin</label>
+          <input id="adminUser" type="text" placeholder="admin" />
+        </div>
+        <button type="submit" class="primary" style="width:100%;">Masuk</button>
+        <div id="loginError"></div>
+      </form>
+      <p style="font-size:0.72rem;color:#999;margin-top:14px;">
+        * Login di halaman ini hanya simulasi untuk keperluan demo (tidak ada
+        autentikasi server-side sungguhan).
+      </p>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    const tabMahasiswa = document.getElementById("tabMahasiswa");
+    const tabAdmin = document.getElementById("tabAdmin");
+    const mahasiswaFields = document.getElementById("mahasiswaFields");
+    const adminFields = document.getElementById("adminFields");
+    const loginError = document.getElementById("loginError");
+    let selectedRole = "mahasiswa";
+
+    tabMahasiswa.addEventListener("click", () => {
+      selectedRole = "mahasiswa";
+      tabMahasiswa.classList.add("active");
+      tabAdmin.classList.remove("active");
+      mahasiswaFields.style.display = "block";
+      adminFields.style.display = "none";
+      loginError.textContent = "";
+    });
+
+    tabAdmin.addEventListener("click", () => {
+      selectedRole = "admin";
+      tabAdmin.classList.add("active");
+      tabMahasiswa.classList.remove("active");
+      adminFields.style.display = "block";
+      mahasiswaFields.style.display = "none";
+      loginError.textContent = "";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      loginError.textContent = "";
+
+      if (selectedRole === "mahasiswa") {
+        const nim = document.getElementById("nim").value.trim();
+        if (!nim) {
+          loginError.textContent = "NIM wajib diisi.";
+          return;
+        }
+        setSession({ role: "mahasiswa", nim });
+        window.location.href = "mahasiswa/dashboard.html";
+      } else {
+        const user = document.getElementById("adminUser").value.trim();
+        if (!user) {
+          loginError.textContent = "Username admin wajib diisi.";
+          return;
+        }
+        setSession({ role: "admin", nama: user });
+        window.location.href = "admin/dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>

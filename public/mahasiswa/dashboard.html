@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Scholarix</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell"></div>
+
+  <script src="../js/common.js"></script>
+  <script>
+    const session = requireRole("mahasiswa");
+    if (session) {
+      renderShell({
+        role: "mahasiswa",
+        activeKey: "dashboard",
+        title: "Dashboard",
+        userName: session.nim,
+        userRoleLabel: "Mahasiswa",
+      });
+
+      const content = document.getElementById("pageContent");
+      content.innerHTML = `
+        <div class="stats-row" id="statsRow"></div>
+        <div class="card">
+          <h2>Mulai</h2>
+          <p style="font-size:0.9rem;color:#555;">
+            Belum punya pengajuan? Ajukan beasiswa lewat menu
+            <strong>Ajukan Beasiswa</strong>, atau cek status pengajuan kamu di
+            menu <strong>Riwayat Pengajuan</strong>.
+          </p>
+          <a href="ajukan.html"><button class="primary" type="button">+ Ajukan Beasiswa</button></a>
+        </div>
+      `;
+
+      fetch(`/api/v1/pengajuan?nim=${encodeURIComponent(session.nim)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          const total = data.length;
+          const menunggu = data.filter((p) => p.status === "Menunggu Verifikasi").length;
+          const lulus = data.filter((p) => p.status === "Lulus Seleksi").length;
+
+          document.getElementById("statsRow").innerHTML = `
+            <div class="stat-card"><div class="num">${total}</div><div class="label">Total Pengajuan</div></div>
+            <div class="stat-card"><div class="num">${menunggu}</div><div class="label">Menunggu Verifikasi</div></div>
+            <div class="stat-card"><div class="num">${lulus}</div><div class="label">Lulus Seleksi</div></div>
+          `;
+        });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ajukan Beasiswa - Scholarix</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell"></div>
+
+  <script src="../js/common.js"></script>
+  <script>
+    const session = requireRole("mahasiswa");
+    if (session) {
+      renderShell({
+        role: "mahasiswa",
+        activeKey: "ajukan",
+        title: "Ajukan Beasiswa",
+        userName: session.nim,
+        userRoleLabel: "Mahasiswa",
+      });
+
+      document.getElementById("pageContent").innerHTML = `
+        <div class="card">
+          <h2>Form Pengajuan Beasiswa</h2>
+          <form id="pengajuanForm">
+            <label for="nim">NIM</label>
+            <input id="nim" type="text" value="${session.nim}" readonly />
+
+            <label for="ipk">IPK</label>
+            <input id="ipk" type="number" step="0.01" min="0" max="4" placeholder="3.50" required />
+
+            <label for="penghasilanOrtu">Penghasilan Orang Tua (Rp)</label>
+            <input id="penghasilanOrtu" type="number" min="0" placeholder="1800000" required />
+
+            <button type="submit" class="primary">Kirim Pengajuan</button>
+            <div id="formMsg"></div>
+          </form>
+        </div>
+      `;
+
+      document.getElementById("pengajuanForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formMsg = document.getElementById("formMsg");
+        formMsg.textContent = "";
+        formMsg.className = "";
+
+        const payload = {
+          nim: session.nim,
+          ipk: parseFloat(document.getElementById("ipk").value),
+          penghasilanOrtu: parseFloat(document.getElementById("penghasilanOrtu").value),
+        };
+
+        const res = await fetch("/api/v1/pengajuan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json();
+
+        if (res.ok) {
+          formMsg.textContent = `Berhasil! ID pengajuan: ${body.idPengajuan}. Status: ${body.status}.`;
+          formMsg.className = "success";
+          document.getElementById("pengajuanForm").reset();
+          document.getElementById("nim").value = session.nim;
+        } else {
+          formMsg.textContent = body.error || "Terjadi kesalahan.";
+          formMsg.className = "error";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
