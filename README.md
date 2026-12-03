@@ -27,10 +27,10 @@ docs/API.md         dokumentasi endpoint
 
 ```bash
 npm install
-npm start          # jalankan server di port 3000
-npm run lint        # cek gaya kode
-npm test            # jalankan unit test
-npm run build       # cek build
+npm start          
+npm run lint        
+npm test            
+npm run build       
 ```
 
 ## Alur Kerja (Branch & PR)
@@ -70,3 +70,7 @@ Cara 2 — lewat curl/Postman (kalau mau tunjukin API-nya langsung):
 2. `curl -X POST http://localhost:3000/api/v1/pengajuan -H "Content-Type: application/json" -d '{"nim":"254107060023","ipk":3.6,"penghasilanOrtu":1800000}'`
 3. `curl http://localhost:3000/api/v1/pengajuan`
 4. `curl -X PUT http://localhost:3000/api/v1/pengajuan/PNG-0001/status -H "Content-Type: application/json" -d '{"status":"Terverifikasi"}'`
+
+
+## Status Implementasi
+Branch ini berisi implementasi lengkap fitur Pengajuan Beasiswa (Pertemuan 14) sesuai SRS, siap direview dan di-merge ke `develop`.
