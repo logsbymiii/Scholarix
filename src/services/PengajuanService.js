@@ -1,5 +1,5 @@
 const { Pengajuan, STATUS } = require("../models/Pengajuan");
-const { ValidationError, NotFoundError } = require("../errors");
+const { ValidationError, NotFoundError, ConflictError } = require("../errors");
 
 // Service layer: logika bisnis dipisah dari controller (pola Controller/Service,
 // slide 9) supaya gampang di-unit-test tanpa perlu jalanin server HTTP.
@@ -11,6 +11,17 @@ class PengajuanService {
   // FR-02 & FR-04: mengisi formulir pengajuan + cek kelengkapan isian
   createPengajuan(input) {
     this.validate(input);
+
+    // Aturan bisnis: satu NIM hanya boleh punya 1 pengajuan yang masih diproses
+    const masihDiproses = this.repo.findAll({
+      nim: input.nim,
+      status: STATUS.MENUNGGU_VERIFIKASI,
+    });
+    if (masihDiproses.length > 0) {
+      throw new ConflictError(
+        `NIM ${input.nim} masih memiliki pengajuan yang menunggu verifikasi (${masihDiproses[0].idPengajuan})`
+      );
+    }
 
     const pengajuan = new Pengajuan({
       idPengajuan: this.repo.nextId(),

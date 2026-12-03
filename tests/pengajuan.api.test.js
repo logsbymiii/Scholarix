@@ -13,6 +13,15 @@ describe("API /api/v1/pengajuan", () => {
     expect(res.body.status).toBe("Menunggu Verifikasi");
   });
 
+  test("POST / dengan NIM yang masih punya pengajuan Menunggu Verifikasi mengembalikan 409", async () => {
+    const res = await request(app)
+      .post("/api/v1/pengajuan")
+      .send({ nim: "254107060023", ipk: 3.6, penghasilanOrtu: 1800000 });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/masih memiliki pengajuan/);
+  });
+
   test("POST / dengan data tidak lengkap mengembalikan 400", async () => {
     const res = await request(app).post("/api/v1/pengajuan").send({ nim: "" });
 

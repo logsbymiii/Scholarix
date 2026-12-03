@@ -17,4 +17,12 @@ class NotFoundError extends Error {
   }
 }
 
-module.exports = { ValidationError, NotFoundError };
+class ConflictError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ConflictError";
+    this.statusCode = 409;
+  }
+}
+
+module.exports = { ValidationError, NotFoundError, ConflictError };

@@ -15,17 +15,24 @@
 
     async function loadPengajuan() {
       const status = document.getElementById("filterStatus").value;
-      const url = status ? `/api/v1/pengajuan?status=${encodeURIComponent(status)}` : "/api/v1/pengajuan";
-      const res = await fetch(url);
-      const data = await res.json();
+      // Ambil semua data supaya kartu statistik selalu menghitung keseluruhan,
+      // lalu filter tabel di sisi klien sesuai pilihan status.
+      const res = await fetch("/api/v1/pengajuan");
+      const semua = await res.json();
+      const data = status ? semua.filter((p) => p.status === status) : semua;
 
       const tableBody = document.getElementById("tableBody");
       const emptyState = document.getElementById("emptyState");
       tableBody.innerHTML = "";
       emptyState.style.display = data.length === 0 ? "block" : "none";
 
+      const hitung = (s) => semua.filter((p) => p.status === s).length;
       document.getElementById("statsRow").innerHTML = `
-        <div class="stat-card"><div class="num">${data.length}</div><div class="label">Ditampilkan</div></div>
+        <div class="stat-card"><div class="num">${semua.length}</div><div class="label">Total Pengajuan</div></div>
+        <div class="stat-card"><div class="num">${hitung("Menunggu Verifikasi")}</div><div class="label">Menunggu Verifikasi</div></div>
+        <div class="stat-card"><div class="num">${hitung("Terverifikasi")}</div><div class="label">Terverifikasi</div></div>
+        <div class="stat-card"><div class="num">${hitung("Lulus Seleksi")}</div><div class="label">Lulus Seleksi</div></div>
+        <div class="stat-card"><div class="num">${hitung("Ditolak")}</div><div class="label">Ditolak</div></div>
       `;
 
       data.forEach((p) => {

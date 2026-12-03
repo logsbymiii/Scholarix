@@ -39,6 +39,13 @@ Response `400 Bad Request` (validasi gagal):
 { "error": "nim wajib diisi" }
 ```
 
+Response `409 Conflict` (NIM yang sama masih punya pengajuan berstatus
+"Menunggu Verifikasi"; baru boleh mengajukan lagi setelah diproses admin):
+
+```json
+{ "error": "NIM 254107060023 masih memiliki pengajuan yang menunggu verifikasi (PNG-0001)" }
+```
+
 ## 2. Lihat Detail Pengajuan
 
 `GET /api/v1/pengajuan/{id}`
@@ -75,4 +82,4 @@ Response `404 Not Found` jika id tidak ada.
 
 Semua error dipetakan ke response JSON konsisten `{ "error": "<pesan>" }` dengan
 HTTP status code sesuai jenis error (400 untuk validasi, 404 untuk data tidak
-ditemukan, 500 untuk error server lain).
+ditemukan, 409 untuk pengajuan dobel, 500 untuk error server lain).
