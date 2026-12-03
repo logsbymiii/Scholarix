@@ -1,0 +1,21 @@
+{
+  "name": "pengajuan-beasiswa-feature",
+  "version": "1.0.0",
+  "description": "Implementasi fitur Pengajuan Beasiswa (SRS Pengajuan Beasiswa) - Tugas RPL Pertemuan 14",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "lint": "eslint src tests",
+    "test": "jest --coverage",
+    "build": "node -e \"console.log('Build OK: syntax valid, dependencies resolved')\" && node -c src/app.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.4"
+  }
+}

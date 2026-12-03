@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi & Seleksi - Scholarix</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell"></div>
+
+  <script src="../js/common.js"></script>
+  <script>
+    const session = requireRole("admin");
+
+    async function loadPengajuan() {
+      const status = document.getElementById("filterStatus").value;
+      const url = status ? `/api/v1/pengajuan?status=${encodeURIComponent(status)}` : "/api/v1/pengajuan";
+      const res = await fetch(url);
+      const data = await res.json();
+
+      const tableBody = document.getElementById("tableBody");
+      const emptyState = document.getElementById("emptyState");
+      tableBody.innerHTML = "";
+      emptyState.style.display = data.length === 0 ? "block" : "none";
+
+      document.getElementById("statsRow").innerHTML = `
+        <div class="stat-card"><div class="num">${data.length}</div><div class="label">Ditampilkan</div></div>
+      `;
+
+      data.forEach((p) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.idPengajuan}</td>
+          <td>${p.nim}</td>
+          <td>${p.ipk}</td>
+          <td>Rp ${Number(p.penghasilanOrtu).toLocaleString("id-ID")}</td>
+          <td><span class="badge ${badgeClass(p.status)}">${p.status}</span></td>
+          <td>
+            <select class="status-select" data-id="${p.idPengajuan}">
+              <option value="Menunggu Verifikasi" ${p.status === "Menunggu Verifikasi" ? "selected" : ""}>Menunggu Verifikasi</option>
+              <option value="Terverifikasi" ${p.status === "Terverifikasi" ? "selected" : ""}>Terverifikasi</option>
+              <option value="Lulus Seleksi" ${p.status === "Lulus Seleksi" ? "selected" : ""}>Lulus Seleksi</option>
+              <option value="Ditolak" ${p.status === "Ditolak" ? "selected" : ""}>Ditolak</option>
+            </select>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      document.querySelectorAll(".status-select").forEach((sel) => {
+        sel.addEventListener("change", async (e) => {
+          const id = e.target.getAttribute("data-id");
+          await fetch(`/api/v1/pengajuan/${id}/status`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: e.target.value }),
+          });
+          loadPengajuan();
+        });
+      });
+    }
+
+    if (session) {
+      renderShell({
+        role: "admin",
+        activeKey: "dashboard",
+        title: "Verifikasi & Seleksi Pengajuan",
+        userName: session.nama,
+        userRoleLabel: "Admin Beasiswa",
+      });
+
+      document.getElementById("pageContent").innerHTML = `
+        <div class="stats-row" id="statsRow"></div>
+        <div class="card" style="max-width:100%;">
+          <div class="toolbar">
+            <h2>Semua Pengajuan</h2>
+            <select id="filterStatus">
+              <option value="">Semua Status</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Terverifikasi">Terverifikasi</option>
+              <option value="Lulus Seleksi">Lulus Seleksi</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>NIM</th><th>IPK</th><th>Penghasilan Ortu</th><th>Status</th><th>Ubah Status</th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty" style="display:none;">Belum ada pengajuan masuk.</div>
+        </div>
+      `;
+
+      document.getElementById("filterStatus").addEventListener("change", loadPengajuan);
+      loadPengajuan();
+    }
+  </script>
+</body>
+</html>

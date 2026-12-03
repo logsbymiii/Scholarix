@@ -1,0 +1,64 @@
+const { Pengajuan, STATUS } = require("../models/Pengajuan");
+const { ValidationError, NotFoundError } = require("../errors");
+
+// Service layer: logika bisnis dipisah dari controller (pola Controller/Service,
+// slide 9) supaya gampang di-unit-test tanpa perlu jalanin server HTTP.
+class PengajuanService {
+  constructor(pengajuanRepository) {
+    this.repo = pengajuanRepository;
+  }
+
+  // FR-02 & FR-04: mengisi formulir pengajuan + cek kelengkapan isian
+  createPengajuan(input) {
+    this.validate(input);
+
+    const pengajuan = new Pengajuan({
+      idPengajuan: this.repo.nextId(),
+      nim: input.nim,
+      tanggalAjuan: new Date().toISOString(),
+      status: STATUS.MENUNGGU_VERIFIKASI, // FR-05: status awal setelah dikirim
+      ipk: input.ipk,
+      penghasilanOrtu: input.penghasilanOrtu,
+    });
+
+    return this.repo.save(pengajuan);
+  }
+
+  getPengajuanById(id) {
+    const pengajuan = this.repo.findById(id);
+    if (!pengajuan) {
+      throw new NotFoundError(`Pengajuan dengan id ${id} tidak ditemukan`);
+    }
+    return pengajuan;
+  }
+
+  listPengajuan(filter) {
+    return this.repo.findAll(filter);
+  }
+
+  updateStatus(id, status) {
+    const validStatuses = Object.values(STATUS);
+    if (!validStatuses.includes(status)) {
+      throw new ValidationError(`Status tidak valid: ${status}`);
+    }
+    const updated = this.repo.update(id, { status });
+    if (!updated) {
+      throw new NotFoundError(`Pengajuan dengan id ${id} tidak ditemukan`);
+    }
+    return updated;
+  }
+
+  validate(input) {
+    if (!input.nim || typeof input.nim !== "string") {
+      throw new ValidationError("nim wajib diisi");
+    }
+    if (typeof input.ipk !== "number" || input.ipk < 0 || input.ipk > 4) {
+      throw new ValidationError("ipk wajib berupa angka antara 0 dan 4");
+    }
+    if (typeof input.penghasilanOrtu !== "number" || input.penghasilanOrtu < 0) {
+      throw new ValidationError("penghasilanOrtu wajib berupa angka >= 0");
+    }
+  }
+}
+
+module.exports = PengajuanService;
