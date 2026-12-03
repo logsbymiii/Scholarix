@@ -27,10 +27,10 @@ docs/API.md         dokumentasi endpoint
 
 ```bash
 npm install
-npm start          
-npm run lint        
-npm test            
-npm run build       
+npm start          # jalankan server di port 3000
+npm run lint        # cek gaya kode
+npm test            # jalankan unit test
+npm run build       # cek build
 ```
 
 ## Alur Kerja (Branch & PR)
@@ -52,25 +52,3 @@ mekanisme keamanan sungguhan.
 | `mahasiswa/ajukan.html` | Mahasiswa | Form kirim pengajuan beasiswa (FR-02, FR-04, FR-05) |
 | `mahasiswa/riwayat.html` | Mahasiswa | Riwayat pengajuan milik NIM yang login |
 | `admin/dashboard.html` | Admin | Lihat semua pengajuan + ubah status (verifikasi/seleksi) |
-
-## Demo Singkat
-
-Cara 1 — lewat browser (lebih enak buat demo 5 menit):
-
-1. `npm start`, buka `http://localhost:3000` (otomatis ke halaman login)
-2. Login sebagai **Mahasiswa** (isi NIM apa saja) → isi form di "Ajukan Beasiswa"
-3. Cek hasilnya di "Riwayat Pengajuan" (status "Menunggu Verifikasi")
-4. Klik "Keluar", login lagi sebagai **Admin Beasiswa** (isi username apa saja)
-5. Di dashboard admin, ubah status pengajuan tadi lewat dropdown "Ubah Status"
-6. Logout, login lagi sebagai mahasiswa yang sama → riwayat sudah update statusnya
-
-Cara 2 — lewat curl/Postman (kalau mau tunjukin API-nya langsung):
-
-1. `npm start`
-2. `curl -X POST http://localhost:3000/api/v1/pengajuan -H "Content-Type: application/json" -d '{"nim":"254107060023","ipk":3.6,"penghasilanOrtu":1800000}'`
-3. `curl http://localhost:3000/api/v1/pengajuan`
-4. `curl -X PUT http://localhost:3000/api/v1/pengajuan/PNG-0001/status -H "Content-Type: application/json" -d '{"status":"Terverifikasi"}'`
-
-
-## Status Implementasi
-Branch ini berisi implementasi lengkap fitur Pengajuan Beasiswa (Pertemuan 14) sesuai SRS, siap direview dan di-merge ke `develop`.
