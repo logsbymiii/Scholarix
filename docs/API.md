@@ -39,6 +39,13 @@ Response `400 Bad Request` (validasi gagal):
 { "error": "nim wajib diisi" }
 ```
 
+Response `400 Bad Request` juga dikembalikan jika IPK tidak memenuhi syarat
+kelayakan beasiswa (harus **di atas 3.50**, jadi IPK 3.50 sendiri ditolak):
+
+```json
+{ "error": "IPK harus di atas 3.50 untuk mengajukan beasiswa (IPK kamu: 3.2)" }
+```
+
 Response `409 Conflict` (NIM yang sama masih punya pengajuan berstatus
 "Menunggu Verifikasi"; baru boleh mengajukan lagi setelah diproses admin):
 

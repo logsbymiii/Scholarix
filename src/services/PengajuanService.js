@@ -1,6 +1,9 @@
 const { Pengajuan, STATUS } = require("../models/Pengajuan");
 const { ValidationError, NotFoundError, ConflictError } = require("../errors");
 
+// Aturan bisnis: hanya mahasiswa dengan IPK di atas 3.50 yang boleh mengajukan beasiswa
+const IPK_MINIMAL = 3.5;
+
 // Service layer: logika bisnis dipisah dari controller (pola Controller/Service,
 // slide 9) supaya gampang di-unit-test tanpa perlu jalanin server HTTP.
 class PengajuanService {
@@ -11,6 +14,13 @@ class PengajuanService {
   // FR-02 & FR-04: mengisi formulir pengajuan + cek kelengkapan isian
   createPengajuan(input) {
     this.validate(input);
+
+    // Aturan bisnis: syarat kelayakan IPK (harus di atas 3.50)
+    if (input.ipk <= IPK_MINIMAL) {
+      throw new ValidationError(
+        `IPK harus di atas ${IPK_MINIMAL.toFixed(2)} untuk mengajukan beasiswa (IPK kamu: ${input.ipk})`
+      );
+    }
 
     // Aturan bisnis: satu NIM hanya boleh punya 1 pengajuan yang masih diproses
     const masihDiproses = this.repo.findAll({
