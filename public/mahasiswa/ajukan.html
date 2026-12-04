@@ -28,45 +28,62 @@
             <label for="nim">NIM</label>
             <input id="nim" type="text" value="${session.nim}" readonly />
 
-            <label for="ipk">IPK</label>
-            <input id="ipk" type="number" step="0.01" min="0" max="4" placeholder="3.50" required />
+            <label for="ipk">IPK (syarat: di atas 3.50)</label>
+            <input id="ipk" type="number" step="0.01" min="0" max="4" placeholder="3.60" required />
 
             <label for="penghasilanOrtu">Penghasilan Orang Tua (Rp)</label>
             <input id="penghasilanOrtu" type="number" min="0" placeholder="1800000" required />
 
+            <label for="dokumen">Dokumen KHS / Transkrip (PDF, maks. 2 MB)</label>
+            <input id="dokumen" type="file" accept="application/pdf,.pdf" required />
+
             <button type="submit" class="primary">Kirim Pengajuan</button>
-            <div id="formMsg"></div>
           </form>
         </div>
       `;
 
+      const UKURAN_MAKS = 2 * 1024 * 1024;
+
       document.getElementById("pengajuanForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const formMsg = document.getElementById("formMsg");
-        formMsg.textContent = "";
-        formMsg.className = "";
 
-        const payload = {
-          nim: session.nim,
-          ipk: parseFloat(document.getElementById("ipk").value),
-          penghasilanOrtu: parseFloat(document.getElementById("penghasilanOrtu").value),
-        };
+        const file = document.getElementById("dokumen").files[0];
+        if (!file) {
+          showPopup({ type: "error", title: "Dokumen belum dipilih", message: "Unggah dokumen KHS/transkrip dalam format PDF." });
+          return;
+        }
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+          showPopup({ type: "error", title: "Format tidak sesuai", message: "Dokumen KHS harus berformat PDF." });
+          return;
+        }
+        if (file.size > UKURAN_MAKS) {
+          showPopup({ type: "error", title: "Ukuran terlalu besar", message: "Ukuran dokumen KHS maksimal 2 MB." });
+          return;
+        }
 
-        const res = await fetch("/api/v1/pengajuan", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const body = await res.json();
+        const formData = new FormData();
+        formData.append("nim", session.nim);
+        formData.append("ipk", document.getElementById("ipk").value);
+        formData.append("penghasilanOrtu", document.getElementById("penghasilanOrtu").value);
+        formData.append("dokumen", file);
 
-        if (res.ok) {
-          formMsg.textContent = `Berhasil! ID pengajuan: ${body.idPengajuan}. Status: ${body.status}.`;
-          formMsg.className = "success";
-          document.getElementById("pengajuanForm").reset();
-          document.getElementById("nim").value = session.nim;
-        } else {
-          formMsg.textContent = body.error || "Terjadi kesalahan.";
-          formMsg.className = "error";
+        try {
+          // Jangan set Content-Type manual: browser mengisi boundary multipart sendiri
+          const res = await fetch("/api/v1/pengajuan", { method: "POST", body: formData });
+          const body = await res.json();
+
+          if (res.ok) {
+            showPopup({
+              type: "success",
+              title: "Pengajuan Terkirim",
+              message: `ID pengajuan: ${body.idPengajuan}. Status: ${body.status}.`,
+            });
+            document.getElementById("pengajuanForm").reset();
+          } else {
+            showPopup({ type: "error", title: "Pengajuan Gagal", message: body.error || "Terjadi kesalahan." });
+          }
+        } catch (err) {
+          showPopup({ type: "error", title: "Tidak Terhubung", message: "Gagal menghubungi server. Pastikan server berjalan." });
         }
       });
     }

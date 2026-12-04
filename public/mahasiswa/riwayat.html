@@ -26,7 +26,7 @@
           <h2>Riwayat Pengajuan Saya</h2>
           <table>
             <thead>
-              <tr><th>ID</th><th>Tanggal Ajuan</th><th>IPK</th><th>Status</th></tr>
+              <tr><th>ID</th><th>Tanggal Ajuan</th><th>IPK</th><th>Dokumen KHS</th><th>Status</th></tr>
             </thead>
             <tbody id="tableBody"></tbody>
           </table>
@@ -48,6 +48,7 @@
               <td>${p.idPengajuan}</td>
               <td>${tanggal}</td>
               <td>${p.ipk}</td>
+              <td>${p.dokumen ? `<a class="doc-link" href="/api/v1/pengajuan/${p.idPengajuan}/dokumen" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
               <td><span class="badge ${badgeClass(p.status)}">${p.status}</span></td>
             `;
             tableBody.appendChild(tr);

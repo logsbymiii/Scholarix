@@ -9,13 +9,15 @@ const STATUS = Object.freeze({
 });
 
 class Pengajuan {
-  constructor({ idPengajuan, nim, tanggalAjuan, status, ipk, penghasilanOrtu }) {
+  constructor({ idPengajuan, nim, tanggalAjuan, status, ipk, penghasilanOrtu, dokumen }) {
     this.idPengajuan = idPengajuan;
     this.nim = nim;
     this.tanggalAjuan = tanggalAjuan;
     this.status = status;
     this.ipk = ipk;
     this.penghasilanOrtu = penghasilanOrtu;
+    // Dokumen pendukung (KHS): { namaAsli, namaFile, ukuran }
+    this.dokumen = dokumen;
   }
 }
 

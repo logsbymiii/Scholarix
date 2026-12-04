@@ -77,7 +77,7 @@
       if (selectedRole === "mahasiswa") {
         const nim = document.getElementById("nim").value.trim();
         if (!nim) {
-          loginError.textContent = "NIM wajib diisi.";
+          showPopup({ type: "error", title: "Login Gagal", message: "NIM wajib diisi." });
           return;
         }
         setSession({ role: "mahasiswa", nim });
@@ -85,7 +85,7 @@
       } else {
         const user = document.getElementById("adminUser").value.trim();
         if (!user) {
-          loginError.textContent = "Username admin wajib diisi.";
+          showPopup({ type: "error", title: "Login Gagal", message: "Username admin wajib diisi." });
           return;
         }
         setSession({ role: "admin", nama: user });

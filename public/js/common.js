@@ -135,3 +135,42 @@ function badgeClass(status) {
   if (status === "Ditolak") return "ditolak";
   return "";
 }
+
+// Pop-up (modal) untuk pesan error/sukses. Pakai textContent supaya aman dari injeksi HTML.
+function showPopup({ type = "error", title, message }) {
+  const lama = document.getElementById("popupOverlay");
+  if (lama) lama.remove();
+
+  const isError = type === "error";
+  const overlay = document.createElement("div");
+  overlay.className = "popup-overlay";
+  overlay.id = "popupOverlay";
+  overlay.innerHTML = `
+    <div class="popup ${isError ? "popup-error" : "popup-success"}" role="alertdialog" aria-modal="true">
+      <div class="popup-icon">${isError ? "!" : "&#10003;"}</div>
+      <h3 class="popup-title"></h3>
+      <p class="popup-message"></p>
+      <button type="button" class="primary popup-close">${isError ? "Mengerti" : "OK"}</button>
+    </div>
+  `;
+  overlay.querySelector(".popup-title").textContent = title || (isError ? "Terjadi Kesalahan" : "Berhasil");
+  overlay.querySelector(".popup-message").textContent = message || "";
+
+  const tutup = () => overlay.remove();
+  overlay.querySelector(".popup-close").addEventListener("click", tutup);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) tutup();
+  });
+  document.addEventListener(
+    "keydown",
+    function esc(e) {
+      if (e.key === "Escape") {
+        tutup();
+        document.removeEventListener("keydown", esc);
+      }
+    }
+  );
+
+  document.body.appendChild(overlay);
+  overlay.querySelector(".popup-close").focus();
+}
