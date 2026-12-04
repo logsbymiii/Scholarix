@@ -1,0 +1,194 @@
+{
+  "info": {
+    "name": "Pengajuan Beasiswa - Scholarix API",
+    "description": "Collection untuk API fitur Pengajuan Beasiswa (Tugas Pertemuan 14 RPL). Base URL pakai variable {{base_url}} (default http://localhost:3000).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "pengajuan_id",
+      "value": "PNG-0001"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Buat Pengajuan Baru",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "nim",
+              "value": "254107060023",
+              "type": "text"
+            },
+            {
+              "key": "ipk",
+              "value": "3.6",
+              "type": "text"
+            },
+            {
+              "key": "penghasilanOrtu",
+              "value": "1800000",
+              "type": "text"
+            },
+            {
+              "key": "dokumen",
+              "type": "file",
+              "src": [],
+              "description": "Pilih file KHS (PDF, maks 2 MB)"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/pengajuan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pengajuan"
+          ]
+        },
+        "description": "multipart/form-data. Pada field dokumen pilih file PDF KHS. Syarat: IPK di atas 3.50, dokumen wajib PDF maks 2 MB. Response 201 berisi idPengajuan (misal PNG-0001); copy ke variable pengajuan_id."
+      }
+    },
+    {
+      "name": "2. Lihat Detail Pengajuan",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pengajuan/{{pengajuan_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pengajuan",
+            "{{pengajuan_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2b. Lihat Dokumen KHS",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pengajuan/{{pengajuan_id}}/dokumen",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pengajuan",
+            "{{pengajuan_id}}",
+            "dokumen"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3a. Daftar Semua Pengajuan",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pengajuan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pengajuan"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3b. Filter Pengajuan by Status",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pengajuan?status=Menunggu Verifikasi",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pengajuan"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "Menunggu Verifikasi"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3c. Filter Pengajuan by NIM",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pengajuan?nim=254107060023",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pengajuan"
+          ],
+          "query": [
+            {
+              "key": "nim",
+              "value": "254107060023"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Ubah Status Pengajuan",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Terverifikasi\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/pengajuan/{{pengajuan_id}}/status",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pengajuan",
+            "{{pengajuan_id}}",
+            "status"
+          ]
+        },
+        "description": "Nilai status valid: Menunggu Verifikasi, Terverifikasi, Ditolak, Lulus Seleksi."
+      }
+    }
+  ]
+}
